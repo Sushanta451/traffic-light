@@ -38,8 +38,12 @@ int main()
     {   
         
         show_only(RED_Light);
+        HAL_Delay(red_to_green);
         show_only(GREEN_Light);
         HAL_Delay(red_to_green);
+        show_only(YELLOW_Light);
+        HAL_Delay(red_to_green);
+        
 
 
     }
