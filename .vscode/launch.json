@@ -1,0 +1,16 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "name": "Debug on the board",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build",
+            "runEntry": "main",
+            "imagesAndSymbols": [
+                { "imageFileName": "${workspaceFolder}/build/Debug/traffic-light.elf" }
+            ]
+        }
+    ]
+}

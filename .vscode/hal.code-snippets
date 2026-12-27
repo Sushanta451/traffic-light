@@ -1,0 +1,318 @@
+{
+    "Turn on the clock for a port": {
+        "scope": "cpp,c",
+        "prefix": "gpioclk",
+        "description": "Turn on the clock for a port",
+        "body": [
+            "__HAL_RCC_GPIO${1|A,B,C|}_CLK_ENABLE();"
+        ]
+    },
+    "Set up an output pin (LED)": {
+        "scope": "cpp,c",
+        "prefix": "gpioout",
+        "description": "Set up an output pin (LED)",
+        "body": [
+            "__HAL_RCC_GPIO${1|A,B,C|}_CLK_ENABLE();",
+            "GPIO_InitTypeDef ${2:led} = {};",
+            "$2.Pin = GPIO_PIN_${3:5};",
+            "$2.Mode = GPIO_MODE_OUTPUT_PP;",
+            "$2.Pull = GPIO_NOPULL;",
+            "$2.Speed = GPIO_SPEED_FREQ_LOW;",
+            "HAL_GPIO_Init(GPIO$1, &$2);",
+            "$0"
+        ]
+    },
+    "Set up an input pin (button)": {
+        "scope": "cpp,c",
+        "prefix": "gpioin",
+        "description": "Set up an input pin (button)",
+        "body": [
+            "__HAL_RCC_GPIO${1|C,A,B|}_CLK_ENABLE();",
+            "GPIO_InitTypeDef ${2:button} = {};",
+            "$2.Pin = GPIO_PIN_${3:13};",
+            "$2.Mode = GPIO_MODE_INPUT;",
+            "$2.Pull = ${4|GPIO_PULLUP,GPIO_PULLDOWN,GPIO_NOPULL|};",
+            "HAL_GPIO_Init(GPIO$1, &$2);",
+            "$0"
+        ]
+    },
+    "Set up a pin that causes an interrupt": {
+        "scope": "cpp,c",
+        "prefix": "gpioirq",
+        "description": "Set up a pin that causes an interrupt",
+        "body": [
+            "__HAL_RCC_GPIO${1|C,A,B|}_CLK_ENABLE();",
+            "GPIO_InitTypeDef ${2:button} = {};",
+            "$2.Pin = GPIO_PIN_${3:13};",
+            "$2.Mode = ${4|GPIO_MODE_IT_FALLING,GPIO_MODE_IT_RISING,GPIO_MODE_IT_RISING_FALLING|};",
+            "$2.Pull = ${5|GPIO_PULLUP,GPIO_PULLDOWN,GPIO_NOPULL|};",
+            "HAL_GPIO_Init(GPIO$1, &$2);",
+            "HAL_NVIC_SetPriority(${6|EXTI15_10_IRQn,EXTI9_5_IRQn,EXTI0_IRQn,EXTI1_IRQn,EXTI2_IRQn,EXTI3_IRQn,EXTI4_IRQn|}, ${7:5}, 0);",
+            "HAL_NVIC_EnableIRQ($6);",
+            "$0"
+        ]
+    },
+    "Set a pin high": {
+        "scope": "cpp,c",
+        "prefix": "pinon",
+        "description": "Set a pin high",
+        "body": [
+            "HAL_GPIO_WritePin(GPIO${1|A,B,C|}, GPIO_PIN_${2:5}, GPIO_PIN_SET);"
+        ]
+    },
+    "Set a pin low": {
+        "scope": "cpp,c",
+        "prefix": "pinoff",
+        "description": "Set a pin low",
+        "body": [
+            "HAL_GPIO_WritePin(GPIO${1|A,B,C|}, GPIO_PIN_${2:5}, GPIO_PIN_RESET);"
+        ]
+    },
+    "Flip a pin": {
+        "scope": "cpp,c",
+        "prefix": "pintoggle",
+        "description": "Flip a pin",
+        "body": [
+            "HAL_GPIO_TogglePin(GPIO${1|A,B,C|}, GPIO_PIN_${2:5});"
+        ]
+    },
+    "Read a pin into a variable": {
+        "scope": "cpp,c",
+        "prefix": "pinread",
+        "description": "Read a pin into a variable",
+        "body": [
+            "GPIO_PinState ${1:state} = HAL_GPIO_ReadPin(GPIO${2|C,A,B|}, GPIO_PIN_${3:13});"
+        ]
+    },
+    "Do something if a pin is low or high": {
+        "scope": "cpp,c",
+        "prefix": "ifpin",
+        "description": "Do something if a pin is low or high",
+        "body": [
+            "if (HAL_GPIO_ReadPin(GPIO${1|C,A,B|}, GPIO_PIN_${2:13}) == ${3|GPIO_PIN_RESET,GPIO_PIN_SET|})",
+            "{",
+            "    $0",
+            "}"
+        ]
+    },
+    "Wait some milliseconds": {
+        "scope": "cpp,c",
+        "prefix": "delay",
+        "description": "Wait some milliseconds",
+        "body": [
+            "HAL_Delay(${1:500});"
+        ]
+    },
+    "Milliseconds since the board started": {
+        "scope": "cpp,c",
+        "prefix": "tick",
+        "description": "Milliseconds since the board started",
+        "body": [
+            "uint32_t ${1:now} = HAL_GetTick();"
+        ]
+    },
+    "Do something every N ms without stopping the program": {
+        "scope": "cpp,c",
+        "prefix": "every",
+        "description": "Do something every N ms without stopping the program",
+        "body": [
+            "static uint32_t ${1:last} = 0;",
+            "if (HAL_GetTick() - $1 >= ${2:500})",
+            "{",
+            "    $1 = HAL_GetTick();",
+            "    $0",
+            "}"
+        ]
+    },
+    "Turn on an interrupt": {
+        "scope": "cpp,c",
+        "prefix": "irqon",
+        "description": "Turn on an interrupt",
+        "body": [
+            "HAL_NVIC_SetPriority(${1:TIM2_IRQn}, ${2:5}, 0);",
+            "HAL_NVIC_EnableIRQ($1);"
+        ]
+    },
+    "Start PWM on a timer channel": {
+        "scope": "cpp,c",
+        "prefix": "pwmstart",
+        "description": "Start PWM on a timer channel",
+        "body": [
+            "HAL_TIM_PWM_Start(&htim${1:2}, TIM_CHANNEL_${2|1,2,3,4|});"
+        ]
+    },
+    "Change the PWM duty": {
+        "scope": "cpp,c",
+        "prefix": "pwmset",
+        "description": "Change the PWM duty",
+        "body": [
+            "__HAL_TIM_SET_COMPARE(&htim${1:2}, TIM_CHANNEL_${2|1,2,3,4|}, ${3:500});"
+        ]
+    },
+    "Start a timer that interrupts": {
+        "scope": "cpp,c",
+        "prefix": "timstart",
+        "description": "Start a timer that interrupts",
+        "body": [
+            "HAL_TIM_Base_Start_IT(&htim${1:2});"
+        ]
+    },
+    "Take one ADC reading": {
+        "scope": "cpp,c",
+        "prefix": "adcread",
+        "description": "Take one ADC reading",
+        "body": [
+            "HAL_ADC_Start(&hadc${1:1});",
+            "HAL_ADC_PollForConversion(&hadc$1, ${2:10});",
+            "uint32_t ${3:value} = HAL_ADC_GetValue(&hadc$1);"
+        ]
+    },
+    "Start the built-in DAC": {
+        "scope": "cpp,c",
+        "prefix": "dacstart",
+        "description": "Start the built-in DAC",
+        "body": [
+            "HAL_DAC_Start(&hdac, DAC_CHANNEL_${1|1,2|});"
+        ]
+    },
+    "Set the DAC output (0 to 4095)": {
+        "scope": "cpp,c",
+        "prefix": "dacset",
+        "description": "Set the DAC output (0 to 4095)",
+        "body": [
+            "HAL_DAC_SetValue(&hdac, DAC_CHANNEL_${1|1,2|}, DAC_ALIGN_12B_R, ${2:2048});"
+        ]
+    },
+    "Send text over USB serial": {
+        "scope": "cpp,c",
+        "prefix": "uartsend",
+        "description": "Send text over USB serial",
+        "body": [
+            "const char ${1:text}[] = \"${2:hello}\\r\\n\";",
+            "HAL_UART_Transmit(&huart${3:2}, reinterpret_cast<const uint8_t*>($1), sizeof($1) - 1, ${4:100});"
+        ]
+    },
+    "Wait for one byte from serial": {
+        "scope": "cpp,c",
+        "prefix": "uartread",
+        "description": "Wait for one byte from serial",
+        "body": [
+            "uint8_t ${1:byte} = 0;",
+            "HAL_UART_Receive(&huart${2:2}, &$1, 1, ${3:100});"
+        ]
+    },
+    "Receive one byte with an interrupt (byte must be a global variable)": {
+        "scope": "cpp,c",
+        "prefix": "uartirq",
+        "description": "Receive one byte with an interrupt (byte must be a global variable)",
+        "body": [
+            "HAL_UART_Receive_IT(&huart${1:2}, &${2:rxByte}, 1);"
+        ]
+    },
+    "Send bytes over SPI": {
+        "scope": "cpp,c",
+        "prefix": "spisend",
+        "description": "Send bytes over SPI",
+        "body": [
+            "uint8_t ${1:data}[] = {${2:0x00}};",
+            "HAL_SPI_Transmit(&hspi${3:1}, $1, sizeof($1), ${4:100});"
+        ]
+    },
+    "Send bytes over I2C": {
+        "scope": "cpp,c",
+        "prefix": "i2csend",
+        "description": "Send bytes over I2C",
+        "body": [
+            "uint8_t ${1:data}[] = {${2:0x00}};",
+            "HAL_I2C_Master_Transmit(&hi2c${3:1}, ${4:0x68} << 1, $1, sizeof($1), ${5:100});"
+        ]
+    },
+    "Read a register over I2C": {
+        "scope": "cpp,c",
+        "prefix": "i2cread",
+        "description": "Read a register over I2C",
+        "body": [
+            "uint8_t ${1:data} = 0;",
+            "HAL_I2C_Mem_Read(&hi2c${2:1}, ${3:0x68} << 1, ${4:0x75}, I2C_MEMADD_SIZE_8BIT, &$1, 1, ${5:100});"
+        ]
+    },
+    "Use a part that CubeMX set up (put at the top of the file)": {
+        "scope": "cpp,c",
+        "prefix": "handle",
+        "description": "Use a part that CubeMX set up (put at the top of the file)",
+        "body": [
+            "extern ${1|TIM_HandleTypeDef htim2,ADC_HandleTypeDef hadc1,UART_HandleTypeDef huart2,SPI_HandleTypeDef hspi1,DAC_HandleTypeDef hdac,I2C_HandleTypeDef hi2c1|};"
+        ]
+    },
+    "Runs when a pin interrupt happens": {
+        "scope": "cpp,c",
+        "prefix": "pinirqfn",
+        "description": "Runs when a pin interrupt happens",
+        "body": [
+            "extern \"C\" void HAL_GPIO_EXTI_Callback(uint16_t pin)",
+            "{",
+            "    if (pin == GPIO_PIN_${1:13})",
+            "    {",
+            "        $0",
+            "    }",
+            "}"
+        ]
+    },
+    "Connects a pin interrupt to HAL (skip it if CubeMX made one)": {
+        "scope": "cpp,c",
+        "prefix": "pinirqhandler",
+        "description": "Connects a pin interrupt to HAL (skip it if CubeMX made one)",
+        "body": [
+            "extern \"C\" void ${1|EXTI15_10_IRQHandler,EXTI9_5_IRQHandler,EXTI0_IRQHandler,EXTI1_IRQHandler,EXTI2_IRQHandler,EXTI3_IRQHandler,EXTI4_IRQHandler|}()",
+            "{",
+            "    HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_${2:13});",
+            "}"
+        ]
+    },
+    "Runs each time a timer finishes": {
+        "scope": "cpp,c",
+        "prefix": "timfn",
+        "description": "Runs each time a timer finishes",
+        "body": [
+            "extern \"C\" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)",
+            "{",
+            "    if (htim->Instance == TIM${1:2})",
+            "    {",
+            "        $0",
+            "    }",
+            "}"
+        ]
+    },
+    "Runs when a serial byte arrives": {
+        "scope": "cpp,c",
+        "prefix": "uartfn",
+        "description": "Runs when a serial byte arrives",
+        "body": [
+            "extern \"C\" void HAL_UART_RxCpltCallback(UART_HandleTypeDef* huart)",
+            "{",
+            "    if (huart->Instance == USART${1:2})",
+            "    {",
+            "        $0",
+            "    }",
+            "}"
+        ]
+    },
+    "Start a new project file": {
+        "scope": "cpp,c",
+        "prefix": "appmain",
+        "description": "Start a new project file",
+        "body": [
+            "#include \"main.h\"",
+            "",
+            "extern \"C\" void app_main()",
+            "{",
+            "    $1",
+            "",
+            "    while (true)",
+            "    {",
+            "        $0",
+            "    }",
+            "}"
+        ]
+    }
+}
